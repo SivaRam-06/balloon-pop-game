@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Balloon Pop Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand" aria-label="Game title">
+          <span class="brand__dot"></span>
+          Balloon Pop
+        </div>
+
+        <div class="topbar__actions">
+          <button id="themeToggle" class="btn btn--ghost" type="button" aria-label="Toggle dark/light mode">
+            <span class="btn__icon" aria-hidden="true">☾</span>
+            <span id="themeToggleText">Dark</span>
+          </button>
+
+          <button id="soundToggle" class="btn btn--ghost" type="button" aria-label="Toggle sound">
+            <span class="btn__icon" aria-hidden="true">🔊</span>
+            <span id="soundToggleText">Sound</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="gameWrap">
+          <div id="gameArea" class="game-area" aria-label="Balloon arena">
+            <div id="balloonLayer" class="layer balloon-layer" aria-hidden="true"></div>
+            <div id="particleLayer" class="layer particle-layer" aria-hidden="true"></div>
+
+            <!-- Welcome screen -->
+            <div id="welcomeScreen" class="screen active" role="dialog" aria-label="Welcome">
+              <div class="heroCard glass">
+                <div class="heroCard__title">
+                  <span class="neonText">Pop</span> the glowing balloons
+                </div>
+                <div class="heroCard__subtitle">
+                  Fast clicks, smart combos, and special balloons. How high can you score?
+                </div>
+
+                <div class="heroCard__grid">
+                  <div class="statMini glass">
+                    <div class="statMini__k">Time</div>
+                    <div class="statMini__v" id="welcomeTime">60</div>
+                    <div class="statMini__u">sec</div>
+                  </div>
+                  <div class="statMini glass">
+                    <div class="statMini__k">Best</div>
+                    <div class="statMini__v" id="welcomeBest">0</div>
+                  </div>
+                </div>
+
+                <div class="heroCard__ctaRow">
+                  <button id="startBtn" class="btn btn--primary" type="button">
+                    Start Game
+                  </button>
+                  <button id="pauseBtn" class="btn btn--glass" type="button" hidden>
+                    Pause
+                  </button>
+                </div>
+
+                <div class="heroCard__tips">
+                  Combo chain awards extra points. Watch for Bonus (+5) and Bomb balloons.
+                </div>
+              </div>
+            </div>
+
+            <!-- Paused overlay -->
+            <div id="pausedOverlay" class="overlay hidden" role="dialog" aria-label="Paused">
+              <div class="overlayCard glass">
+                <div class="overlayTitle">Paused</div>
+                <div class="overlayHint">Take a breath. Your balloons are frozen.</div>
+                <div class="overlayActions">
+                  <button id="resumeBtn" class="btn btn--primary" type="button">Resume</button>
+                  <button id="restartBtnFromPause" class="btn btn--ghost" type="button">Restart</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game over -->
+            <div id="gameOverScreen" class="screen hidden" role="dialog" aria-label="Game over">
+              <div class="heroCard glass heroCard--over">
+                <div class="heroCard__title">
+                  <span class="neonText neonText--hot">Game Over</span>
+                </div>
+                <div class="heroCard__subtitle">
+                  Final score: <span class="emph" id="finalScore">0</span>
+                </div>
+
+                <div class="heroCard__grid">
+                  <div class="statMini glass">
+                    <div class="statMini__k">Best</div>
+                    <div class="statMini__v" id="finalBest">0</div>
+                  </div>
+                  <div class="statMini glass">
+                    <div class="statMini__k">Next</div>
+                    <div class="statMini__v">+1</div>
+                    <div class="statMini__u">attempt</div>
+                  </div>
+                </div>
+
+                <div class="heroCard__ctaRow">
+                  <button id="restartBtn" class="btn btn--primary" type="button">Restart</button>
+                  <button id="backToWelcomeBtn" class="btn btn--ghost" type="button">Back</button>
+                </div>
+
+                <div class="leaderboardMiniWrap">
+                  <div class="leaderboardMini__title">Leaderboard</div>
+                  <ol id="leaderboardListOver" class="leaderboardMini" aria-label="Leaderboard list"></ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <div class="card glass scoreCard">
+            <div class="card__row">
+              <div class="card__label">Score</div>
+              <div class="card__value" id="score">0</div>
+            </div>
+            <div class="card__row">
+              <div class="card__label">Best</div>
+              <div class="card__value" id="bestScore">0</div>
+            </div>
+          </div>
+
+          <div class="card glass timerCard">
+            <div class="timerRow">
+              <div class="card__label">Time</div>
+              <div class="card__value">
+                <span id="timeLeft">60</span>
+                <span class="timerUnit">s</span>
+              </div>
+            </div>
+            <div class="progress" aria-hidden="true">
+              <div id="timeProgress" class="progress__bar"></div>
+            </div>
+          </div>
+
+          <div class="card glass leaderboardCard">
+            <div class="leaderboardCard__header">
+              <div class="card__label">Leaderboard</div>
+              <div class="leaderboardCard__note">Top 10</div>
+            </div>
+            <ol id="leaderboardList" class="leaderboardList" aria-label="Leaderboard list"></ol>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span class="muted">Tip:</span> Pop fast to build combos. Slow-motion balloons give you extra time.
+      </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+  </body>
+</html>
+
